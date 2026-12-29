@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parking Staff & Booth Management System V6 | BY MOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #eef2f6;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --header-bg: #0f172a;
+    --gold: #c59b27;
+    --primary: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --text: #0f172a;
+    --text-secondary: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+
+    /* V5 Refined Shift Colors (Clear separation, soft & smooth) */
+    --morning-bg: #e0f2fe;
+    --morning-border: #7dd3fc;
+    --morning-text: #0369a1;
+    --night-bg: #ede9fe;
+    --night-border: #c4b5fd;
+    --night-text: #5b21b6;
+
+    --off-bg: #f1f5f9;
+    --off-text: #64748b;
+    --active-bg: #dcfce7;
+    --active-text: #15803d;
+    --danger-bg: #fee2e2;
+    --danger-text: #b91c1c;
+    --sp-bg: #fef3c7;
+    --sp-text: #92400e;
+    --ot-bg: #dbeafe;
+    --ot-text: #1e40af;
+
+    /* V5 Schedule Search Highlight */
+    --highlight-bg: #fef9c3;
+    --highlight-border: #eab308;
+
+    --radius: 12px;
+    --shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Sarabun', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 48px;
+  }
+  h1, h2, h3, .tab-btn, .by-mos, .card-title, .sheet-title {
+    font-family: 'Prompt', 'Sarabun', sans-serif;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #fff;
+    padding: 14px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    border-bottom: 2px solid var(--gold);
+    box-shadow: 0 4px 12px rgba(15,23,42,0.16);
+  }
+  .header-inner {
+    max-width: 1560px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand-title h1 { font-size: 1.18rem; font-weight: 600; }
+  .brand-title p { font-size: 0.82rem; color: #cbd5e1; }
+  .by-mos {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: #f8e5a0;
+    background: rgba(197, 155, 39, 0.18);
+    border: 1px solid rgba(229, 208, 143, 0.6);
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+
+  .container { max-width: 1560px; margin: 18px auto; padding: 0 18px; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; overflow-x: auto; padding-bottom: 4px; }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { background: var(--primary-soft); color: var(--primary); }
+  .tab-btn.active { background: var(--header-bg); color: #fff; border-color: var(--header-bg); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .card-title { font-size: 1.05rem; font-weight: 600; color: var(--text); }
+
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  input, select, button {
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.92rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    background: #fff;
+    color: var(--text);
+    outline: none;
+  }
+  input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29,78,216,0.12); }
+  .btn { cursor: pointer; font-weight: 600; }
+  .btn:hover { background: var(--surface-soft); }
+  .btn-primary { background: var(--header-bg); color: #fff; border-color: var(--header-bg); }
+  .btn-primary:hover { background: #1e293b; }
+  .btn-gold { background: var(--gold); color: #fff; border-color: var(--gold); }
+  .btn-danger { background: var(--danger-bg); color: var(--danger-text); border-color: #fecaca; }
+  .btn-sm { padding: 4px 10px; font-size: 0.82rem; }
+
+  .pill-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text-secondary);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pill.active { background: var(--header-bg); color: #fff; border-color: var(--header-bg); }
+  .pill-morning.active { background: var(--morning-text); border-color: var(--morning-text); color: #fff; }
+  .pill-night.active { background: var(--night-text); border-color: var(--night-text); color: #fff; }
+
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+  .b-morning { background: var(--morning-bg); color: var(--morning-text); border: 1px solid var(--morning-border); }
+  .b-night { background: var(--night-bg); color: var(--night-text); border: 1px solid var(--night-border); }
+  .b-off { background: var(--off-bg); color: var(--off-text); }
+  .b-active { background: var(--active-bg); color: var(--active-text); }
+  .b-resigned { background: var(--danger-bg); color: var(--danger-text); }
+  .b-sp { background: var(--sp-bg); color: var(--sp-text); border: 1px solid #fcd34d; }
+  .b-ot { background: var(--ot-bg); color: var(--ot-text); border: 1px solid #93c5fd; }
+  .b-backoffice { background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
+  .b-office { background: #e2e8f0; color: #1e293b; }
+
+  /* Sign-in Sheet Table */
+  .sheet-wrap { overflow-x: auto; }
+  .sheet-header-banner {
+    text-align: center;
+    padding: 12px 16px;
+    background: #f8fafc;
+    border: 2px solid #334155;
+    border-bottom: none;
+  }
+  .sheet-title { font-size: 1.45rem; font-weight: 700; color: #0f172a; }
+  .sheet-subtitle { font-size: 0.95rem; color: #334155; margin-top: 2px; font-weight: 600; }
+
+  table.sheet-table {
+    width: 100%;
+    min-width: 1100px;
+    border-collapse: collapse;
+    margin-bottom: 18px;
+    background: #fff;
+  }
+  table.sheet-table th, table.sheet-table td {
+    border: 1.5px solid #475569;
+    text-align: center;
+    vertical-align: middle;
+    padding: 8px 6px;
+  }
+  .sec-bar {
+    background: #94a3b8 !important;
+    color: #0f172a !important;
+    font-family: 'Prompt', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 7px !important;
+  }
+  .sub-head { background: #e2e8f0; font-weight: 700; font-size: 0.88rem; color: #0f172a; }
+  .sp-head { background: #fef3c7; font-weight: 700; font-size: 0.86rem; color: #78350f; }
+  .name-cell { font-size: 1rem; font-weight: 700; color: #0f172a; height: 44px; background: #ffffff; }
+  .name-cell small { display: block; font-size: 0.78rem; color: #2563eb; font-weight: 600; }
+  .name-cell.is-na { background: #f1f5f9; color: #94a3b8; font-weight: 500; }
+  .name-cell.is-ot { background: #eff6ff; color: #1e40af; }
+  .sign-cell { height: 28px; background: #fcfdff; font-size: 0.75rem; color: #94a3b8; }
+
+  /* General Tables */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border-light); border-radius: 10px; }
+  table.data-table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 0.92rem; }
+  table.data-table th, table.data-table td { padding: 11px 12px; border-bottom: 1px solid var(--border-light); text-align: left; }
+  table.data-table th { background: #f8fafc; font-weight: 700; color: #1e293b; white-space: nowrap; }
+  table.data-table tbody tr:nth-child(even) td { background: #fafcff; }
+  table.data-table tbody tr:hover td { background: #f1f5f9; }
+
+  /* Schedule Matrix & Yellow Search Highlight */
+  .matrix-cell { text-align: center !important; padding: 9px 4px !important; font-size: 0.84rem; font-weight: 700; min-width: 44px; border-left: 1px solid #e2e8f0; cursor: pointer; transition: transform 0.1s; }
+  .matrix-cell:hover { outline: 2px solid var(--primary); outline-offset: -2px; filter: brightness(0.95); }
+  .matrix-cell.is-morning { background: var(--morning-bg); color: var(--morning-text); }
+  .matrix-cell.is-night { background: var(--night-bg); color: var(--night-text); }
+  .matrix-cell.is-off { background: var(--off-bg); color: var(--off-text); }
+  .sticky-col { position: sticky; left: 0; background: #fff !important; z-index: 2; border-right: 1px solid var(--border); font-weight: 700; cursor: default !important; }
+  th.sticky-col { background: #f8fafc !important; z-index: 3; }
+  tr.row-highlight td.sticky-col { background: var(--highlight-bg) !important; color: #854d0e; border-right: 2px solid var(--highlight-border); }
+  tr.row-highlight td.matrix-cell.is-morning,
+  tr.row-highlight td.matrix-cell.is-night {
+    background: var(--highlight-bg) !important;
+    color: #713f12 !important;
+    box-shadow: inset 0 0 0 1px var(--highlight-border);
+  }
+  tr.row-highlight td.matrix-cell.is-off {
+    background: #fefce8 !important;
+    color: #a16207 !important;
+  }
+
+  /* OT Table */
+  table.ot-table { width: 100%; border-collapse: collapse; min-width: 640px; }
+  table.ot-table th { background: #f59e0b; color: #0f172a; font-weight: 700; padding: 10px; border: 1px solid #d97706; text-align: center; }
+  table.ot-table td { padding: 8px 10px; border: 1px solid #cbd5e1; text-align: center; background: #eff6ff; font-weight: 600; }
+  table.ot-table td input { width: 100%; border-color: #93c5fd; background: #fff; }
+
+  /* Lookup Result & Timeline */
+  .result-hero {
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-top: 12px;
+    border: 1.5px solid var(--border);
+  }
+  .result-hero.morning { background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%); border-color: var(--morning-border); }
+  .result-hero.night { background: linear-gradient(135deg, #f5f3ff 0%, #ffffff 100%); border-color: var(--night-border); }
+  .result-hero.neutral { background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%); border-color: var(--border); }
+
+  .timeline-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .timeline-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: #fff; border: 1px solid var(--border-light); border-radius: 8px;
+    padding: 8px 12px; font-size: 0.94rem;
+  }
+  .timeline-item.is-active { background: var(--highlight-bg); border-color: var(--highlight-border); font-weight: 700; }
+  .timeline-time { font-family: 'Prompt', sans-serif; font-weight: 600; color: var(--text-secondary); min-width: 120px; }
+
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+  .info-item { background: #fff; border: 1px solid var(--border-light); border-radius: 10px; padding: 10px 12px; }
+  .info-item small { color: var(--muted); display: block; font-size: 0.78rem; }
+  .info-item strong { font-size: 1rem; color: var(--text); }
+
+  /* V4/V5 Refined Rotation Chips */
+  .rot-chip-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+  .rot-chip {
+    display: flex; flex-direction: column; align-items: center;
+    background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 10px 8px 8px; box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+  }
+  .rot-chip.is-sp { background: #fffbeb; border-color: #f59e0b; }
+  .rot-chip-order { font-size: 0.72rem; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+  .rot-chip-name { font-family: 'Prompt', sans-serif; font-size: 1.25rem; font-weight: 700; color: var(--header-bg); margin-bottom: 8px; }
+  .rot-chip.is-sp .rot-chip-name { color: #92400e; }
+  .rot-chip-actions { display: flex; gap: 4px; width: 100%; justify-content: center; border-top: 1px solid var(--border-light); padding-top: 6px; }
+  .rot-mini-btn {
+    border: 1px solid var(--border-light); background: #f8fafc; color: var(--muted);
+    padding: 2px 9px; border-radius: 6px; font-size: 0.76rem; cursor: pointer; line-height: 1.4;
+  }
+  .rot-mini-btn:hover { background: #e2e8f0; color: var(--text); }
+  .rot-mini-btn.del:hover { background: var(--danger-bg); color: var(--danger-text); border-color: #fecaca; }
+
+  .booth-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;
+    padding: 3px 9px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+  }
+  .booth-tag button { border: none; background: transparent; color: #0369a1; padding: 0; font-size: 0.85rem; cursor: pointer; font-weight: 700; }
+  .booth-tag button:hover { color: #b91c1c; }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+    z-index: 100; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; padding: 22px; box-shadow: 0 18px 40px rgba(0,0,0,0.22); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-group { margin-bottom: 10px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+  .form-group input, .form-group select { width: 100%; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+
+  /* V6 Highlights */
+  .name-cell.is-highlighted {
+    background: var(--highlight-bg) !important;
+    color: #713f12 !important;
+    box-shadow: inset 0 0 0 2.5px var(--highlight-border);
+  }
+  .matrix-cell.is-selected-day {
+    box-shadow: inset 0 0 0 2px #0f172a;
+    position: relative;
+  }
+  th.matrix-cell.is-selected-day {
+    background: #fef9c3 !important;
+    color: #713f12 !important;
+    box-shadow: inset 0 0 0 2px var(--highlight-border);
+  }
+  table.ot-table td select {
+    width: 100%;
+    border-color: #93c5fd;
+    background: #fff;
+  }
+
+  @media print {
+    header, .tabs, .no-print { display: none !important; }
+    body { background: #fff; padding: 0; }
+    .card { box-shadow: none; border: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand-title">
+      <h1>Parking Staff &amp; Booth Management System</h1>
+      <p>V6 — ตารางกะรายเดือนในแท็บ 2 • แก้ไขตารางอ้างอิง SP OT ได้ • ไฮไลต์ชื่อในใบเซ็นชื่อ</p>
+    </div>
+    <div class="by-mos">BY MOS</div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs no-print">
+    <button class="tab-btn active" onclick="switchTab('rotation', this)">1. จัดคนลงตู้ &amp; หมุนเวียน</button>
+    <button class="tab-btn" onclick="switchTab('lookup', this)">2. ค้นหาตามวัน-เวลา</button>
+    <button class="tab-btn" onclick="switchTab('schedule', this)">3. ตารางกะ 4 ผลัด</button>
+    <button class="tab-btn" onclick="switchTab('config', this)">4. ตั้งค่าหมุนเวียน &amp; เวลา</button>
+    <button class="tab-btn" onclick="switchTab('employees', this)">5. จัดการพนักงาน</button>
+  </div>
+
+  <!-- TAB 1: SIGN-IN SHEET + SP OT -->
+  <section id="panel-rotation" class="panel active">
+    <div class="card no-print">
+      <div class="controls" style="justify-content:space-between;">
+        <div class="controls">
+          <input type="date" id="rotDate" onchange="renderSignInSheet()">
+          <div class="pill-group" id="rotShiftBtns">
+            <button class="pill pill-morning active" onclick="setRotShift('MORNING', this)">กะเช้า (08:00–17:00)</button>
+            <button class="pill pill-night" onclick="setRotShift('NIGHT', this)">กะดึก (17:00–08:00)</button>
+          </div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-gold" onclick="window.print()">พิมพ์ใบเซ็นชื่อ</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sheet-wrap" id="signInSheetContainer"></div>
+    </div>
+
+    <div class="card no-print">
+      <div class="card-header">
+        <div class="card-title">บันทึกกำลังเสริม SP OT (เชื่อมแสดงในตารางใบเซ็นชื่อด้านบนอัตโนมัติ)</div>
+        <span class="badge b-ot" id="otShiftInfo">-</span>
+      </div>
+      <div class="table-wrap">
+        <table class="ot-table">
+          <thead>
+            <tr>
+              <th>วันที่</th>
+              <th>จุดปฏิบัติงาน</th>
+              <th>ผลัดที่มาทำ OT</th>
+              <th>ชื่อพนักงาน OT (พิมพ์หรือเลือกชื่อ)</th>
+            </tr>
+          </thead>
+          <tbody id="spOtTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: DATE-TIME LOOKUP (V5) -->
+  <section id="panel-lookup" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">ค้นหาจุดปฏิบัติงานตามวันที่ และเวลา (ไทม์ไลน์ตู้ / ชื่อจริง / ชื่อเล่น)</div>
+      </div>
+      <div class="controls">
+        <div>
+          <label style="font-size:0.78rem; color:var(--muted); display:block;">วันที่ (ผูกผลัดอัตโนมัติ)</label>
+          <input type="date" id="lookupDate" onchange="onLookupDateChange()">
+        </div>
+        <div>
+          <label style="font-size:0.78rem; color:var(--muted); display:block;">เวลา (พิมพ์เองได้ รองรับ .)</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="lookupTime" value="10:30" placeholder="เช่น 10.30" style="width:130px;" oninput="formatLookupTimeInput(this)">
+            <button class="btn btn-sm" onclick="clearLookupTime()" title="ล้างเฉพาะเวลา">ล้างเวลา</button>
+          </div>
+        </div>
+        <div style="flex:1; min-width:250px;">
+          <label style="font-size:0.78rem; color:var(--muted); display:block;">ชื่อจริง / ชื่อเล่น / คำใกล้เคียง หรือเลขตู้ (เช่น 204, GH 1-01, SP9)</label>
+          <input type="text" id="lookupQuery" style="width:100%;" placeholder="เช่น 204, มอส, ศรุตยา, SP1..." onkeydown="if(event.key==='Enter') runLookup()">
+        </div>
+        <div style="align-self:flex-end; display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="runLookup()">ตรวจสอบข้อมูล</button>
+          <button class="btn" onclick="clearLookup()">ล้างทั้งหมด</button>
+        </div>
+      </div>
+      <div id="lookupResult"></div>
+    </div>
+
+    <!-- Auto-synced SP Mapping by Date -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">การจับคู่จุด SP กับตู้ที่รับผิดชอบ (อัปเดตตามวันที่เลือกอัตโนมัติ)</div>
+        <div class="pill-group" id="spMapShiftBtns">
+          <button class="pill active" onclick="setSpMapShift('1', this)">ผลัด 1</button>
+          <button class="pill" onclick="setSpMapShift('2', this)">ผลัด 2</button>
+          <button class="pill" onclick="setSpMapShift('3', this)">ผลัด 3</button>
+          <button class="pill" onclick="setSpMapShift('4', this)">ผลัด 4</button>
+        </div>
+      </div>
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:10px;" id="spMapShiftNote"></p>
+      <div class="pill-group" id="spMappingView"></div>
+    </div>
+
+    <!-- 2. Editable Standalone Reference Table (Not linked to Tab 1 calculations) -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">ตารางอ้างอิงจุด SP OT (แก้ไขได้ • ไม่ลิงก์การคำนวณ)</div>
+        <div class="controls">
+          <div id="refShiftBadges" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+          <button class="btn btn-sm" onclick="resetRefSpTable()">รีเซ็ตตารางอ้างอิง</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="ot-table">
+          <thead>
+            <tr>
+              <th width="14%">จุดปฏิบัติงาน</th>
+              <th width="26%">ตู้ที่รับผิดชอบ (แก้ไขได้)</th>
+              <th width="26%">สถานะอ้างอิง (เลือกได้)</th>
+              <th width="34%">หมายเหตุ / ชื่ออ้างอิง</th>
+            </tr>
+          </thead>
+          <tbody id="refSpTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 1. Monthly 4-Shift Schedule Matrix in Tab 2 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">ตารางกะรายเดือน 4 ผลัด (แสดงทั้งเดือนว่าผลัดไหนเข้าเช้า/ดึก)</div>
+        <div class="controls">
+          <input type="month" id="lookupScheduleMonth" onchange="renderLookupSchedule()">
+          <span class="badge b-morning">ช = เช้า</span>
+          <span class="badge b-night">ด = ดึก</span>
+          <span class="badge b-off">- = หยุด</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="lookupScheduleTable"></table>
+      </div>
+      <p style="font-size:0.84rem; color:var(--muted); margin-top:10px;">
+        * กรอบสีเข้มแสดงวันที่กำลังเลือกในช่องค้นหาด้านบน (คลิกที่ช่องวันที่เพื่อเปลี่ยนวันที่ค้นหาได้ทันที)
+      </p>
+    </div>
+  </section>
+
+  <!-- TAB 3: 4-SHIFT MONTHLY SCHEDULE (V5: Search & Yellow Highlight) -->
+  <section id="panel-schedule" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">ตารางกะรายเดือน 4 ผลัด (คลิกที่ช่องวันที่เพื่อดูรายชื่อคนประจำตู้)</div>
+        <div class="controls">
+          <input type="text" id="schedSearch" placeholder="ค้นหาชื่อ / ชื่อเล่นเพื่อไฮไลต์..." oninput="renderSchedule()" style="width:220px;">
+          <input type="month" id="scheduleMonth" onchange="renderSchedule()">
+          <span class="badge b-morning">ช = เช้า</span>
+          <span class="badge b-night">ด = ดึก</span>
+          <span class="badge b-off">- = หยุด</span>
+        </div>
+      </div>
+      <div id="schedSearchInfo" style="margin-bottom:10px; font-size:0.88rem; color:#854d0e; font-weight:600;"></div>
+      <div class="table-wrap">
+        <table class="data-table" id="scheduleTable"></table>
+      </div>
+      <p style="font-size:0.84rem; color:var(--muted); margin-top:10px;">
+        * คลิกที่ช่อง <strong>ช</strong> หรือ <strong>ด</strong> ของผลัดใดก็ได้ เพื่อเปิดดูผังปฏิบัติงานจริงของวันที่เลือกได้ทันที
+      </p>
+    </div>
+
+    <div class="card" id="scheduleDetailCard" style="display:none;">
+      <div class="card-header">
+        <div class="card-title" id="scheduleDetailTitle">รายละเอียดการปฏิบัติงาน</div>
+        <button class="btn btn-sm" onclick="document.getElementById('scheduleDetailCard').style.display='none'">ปิด</button>
+      </div>
+      <div id="scheduleDetailBody"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: CONFIG ROTATION & TIME SCHEDULES -->
+  <section id="panel-config" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">ตั้งค่าลำดับตู้หมุนเวียนแยกตามผลัด</div>
+        <div class="pill-group" id="cfgShiftTabs">
+          <button class="pill active" onclick="setCfgShift('1', this)">ผลัด 1</button>
+          <button class="pill" onclick="setCfgShift('2', this)">ผลัด 2</button>
+          <button class="pill" onclick="setCfgShift('3', this)">ผลัด 3</button>
+          <button class="pill" onclick="setCfgShift('4', this)">ผลัด 4</button>
+        </div>
+      </div>
+      <div class="controls">
+        <input type="text" id="newRotPoint" placeholder="เพิ่มตู้หรือจุด SP เช่น 208 หรือ SP11" style="width:240px;">
+        <button class="btn btn-gold" onclick="addRotPoint()">+ เพิ่มจุดต่อท้าย</button>
+        <button class="btn" onclick="resetDefaultState()">รีเซ็ตค่าเริ่มต้นทั้งหมด</button>
+      </div>
+      <div class="rot-chip-list" id="cfgRotList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">ตั้งค่าตารางเวลาปฏิบัติงาน (เพิ่ม/ลบตู้ในกลุ่ม และเพิ่มกลุ่มใหม่ได้)</div>
+        <div class="controls">
+          <div class="pill-group" id="cfgTimeShiftTabs">
+            <button class="pill pill-morning active" onclick="setCfgTimeShift('MORNING', this)">กะเช้า (08:00–17:00)</button>
+            <button class="pill pill-night" onclick="setCfgTimeShift('NIGHT', this)">กะดึก (17:00–08:00)</button>
+          </div>
+          <button class="btn btn-primary" onclick="addNewTimeGroup()">+ เพิ่มกลุ่มใหม่</button>
+        </div>
+      </div>
+      <div id="cfgTimeGroups"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: EMPLOYEE MANAGEMENT -->
+  <section id="panel-employees" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">จัดการข้อมูลพนักงาน (101 คน — ย้ายผลัด / ตั้งแบล็คออฟฟิศ / ลาออก)</div>
+        <div class="controls">
+          <input type="text" id="empSearch" placeholder="ค้นหารหัส / ชื่อ / ชื่อเล่น..." oninput="renderEmployees()">
+          <button class="btn btn-primary" onclick="openEmpModal()">+ เพิ่มพนักงาน</button>
+        </div>
+      </div>
+      <div class="controls" style="margin-bottom:12px;">
+        <div class="pill-group" id="empFilterBar">
+          <button class="pill active" onclick="setEmpFilter('ALL', this)">ทั้งหมด</button>
+          <button class="pill" onclick="setEmpFilter('1', this)">ผลัด 1</button>
+          <button class="pill" onclick="setEmpFilter('2', this)">ผลัด 2</button>
+          <button class="pill" onclick="setEmpFilter('3', this)">ผลัด 3</button>
+          <button class="pill" onclick="setEmpFilter('4', this)">ผลัด 4</button>
+          <button class="pill" onclick="setEmpFilter('BACKOFFICE', this)">แบล็คออฟฟิศ</button>
+          <button class="pill" onclick="setEmpFilter('OFFICE', this)">ออฟฟิศชั้น 6</button>
+          <button class="pill" onclick="setEmpFilter('RESIGNED', this)">ลาออก</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>รหัสเงินเดือน</th>
+              <th>คำนำหน้า</th>
+              <th>ชื่อ-นามสกุล</th>
+              <th>ชื่อเล่น</th>
+              <th>ผลัด / ส่วนงาน</th>
+              <th>บทบาทแบล็คออฟฟิศ</th>
+              <th>สถานะ</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="empTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Employee Modal -->
+<div class="modal-backdrop" id="empModal">
+  <div class="modal">
+    <h3 id="empModalTitle" style="margin-bottom:14px;">แก้ไขข้อมูลพนักงาน</h3>
+    <input type="hidden" id="editEmpId">
+    <div class="form-grid">
+      <div class="form-group"><label>รหัสเงินเดือน</label><input type="text" id="mCode"></div>
+      <div class="form-group"><label>คำนำหน้า</label><input type="text" id="mTitle"></div>
+      <div class="form-group full"><label>ชื่อ-นามสกุล</label><input type="text" id="mName"></div>
+      <div class="form-group"><label>ชื่อเล่น</label><input type="text" id="mNick"></div>
+      <div class="form-group">
+        <label>ผลัด / ส่วนงาน</label>
+        <select id="mShift">
+          <option value="1">ผลัด 1</option>
+          <option value="2">ผลัด 2</option>
+          <option value="3">ผลัด 3</option>
+          <option value="4">ผลัด 4</option>
+          <option value="OFFICE">ออฟฟิศชั้น 6</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>บทบาทแบล็คออฟฟิศ</label>
+        <select id="mRole">
+          <option value="FIELD">ประจำตู้ / SP</option>
+          <option value="BO_HEAD">แบล็คออฟฟิศ: หัวหน้าผลัด</option>
+          <option value="BO_DEP">แบล็คออฟฟิศ: รองหัวหน้าผลัด</option>
+          <option value="BO_ADM1">แบล็คออฟฟิศ: ธุรการ 1</option>
+          <option value="BO_ADM2">แบล็คออฟฟิศ: ธุรการ 2</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>สถานะการทำงาน</label>
+        <select id="mStatus">
+          <option value="ปกติ">ปกติ</option>
+          <option value="ลาออก">ลาออก</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeEmpModal()">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="saveEmployee()">บันทึกข้อมูล</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'mos_parking_v6_data';
+const ANCHOR_DATE = '2026-12-01';
+
+const SHIFT_CYCLE = [
+  { morning: '2', night: '3' },
+  { morning: '1', night: '2' },
+  { morning: '4', night: '1' },
+  { morning: '3', night: '4' }
+];
+
+const PAIR_ANCHORS = {
+  '2': '2026-12-01',
+  '1': '2026-12-02',
+  '4': '2026-12-03',
+  '3': '2026-11-30'
+};
+
+const ROTATION_NAME_ORDER = {
+  '2': ['อริญา','วันนา','อรฤทัย','สรศักดิ์','ธันย์ชิตา','จีรวัฒน์','วิทยา','วราทิพย์','ชญานี','อุษา','สุพรรษา','สุนิสา','ศรุตยา','ทศพร','ภัทรภรณ์','อาภาภรณ์','ภัคจิรา','ภานุพงศ์','ณัฐวรรณ','ดาริกา'],
+  '1': ['ณัฐธิดา','กุณทลี','กวินนา','ณัฎฐณิชา','ธนาวุฒิ','จันทร์จิรา','สมนึก','เสาวนีย์','นันทิศา','จณิตา','โชติกา','รวิวรรณ','แสงจันทร์','ตะวัน','ชมัยพร','คำมี','กรกนก','ยุพิน','อะมีนา'],
+  '4': ['สุนิษา','วสันต์','ศิริลักษณ์','วัชรากร','ชลิตา','จุฑามาศ','จิรัชฎา','เฌอรินรดา','รัตนาภรณ์','โดม','ชนิดาภา','พิเชษฐ์','กาญจนา','จันทกาญน์','สายพิน','ยุภา','ทิพาพร','สนทญา','สุชาดา','บัวแก้ว'],
+  '3': ['เยาว์มาลย์','วรัทยา','วันวิสา','กรชนก','ธัญสินี','ณัฐวัฒน์','พนิดา','อชิตพล','ดารา','พิชญากาญจน์','กัลยา','ศศิวิมล','สิทธิพล','เกียรติศักดิ์','อรบุษป์','มนัสชนก','ณัฐวุฒิ','ชนิดา','พรเทพ','มะลิวรรณ']
+};
+
+const BACKOFFICE_ASSIGN = {
+  '1': { BO_HEAD: 'พงศกร', BO_DEP: 'วราภรณ์', BO_ADM1: 'บุษยา', BO_ADM2: 'ธนพร' },
+  '2': { BO_HEAD: 'ปัญญารัตน์', BO_DEP: 'ธิติภัทร', BO_ADM1: 'ชลฑิชา', BO_ADM2: 'สุพิชชา' },
+  '3': { BO_HEAD: 'สิรีธร', BO_DEP: 'ณัฐฐิกา', BO_ADM1: 'พัชรินทร์', BO_ADM2: 'ธรรศพงศ์' },
+  '4': { BO_HEAD: 'จิดาภา', BO_DEP: 'ยุรีย์', BO_ADM1: 'ประทานพร', BO_ADM2: 'นภาพร' }
+};
+
+const DEFAULT_ROTATIONS = {
+  '1': ['101','104','109','102','106','103','107','SP9','105','SP1','202','207','201','209','204','210','205','108','206'],
+  '2': ['101','104','109','102','106','103','107','SP1','SP10','105','207','202','SP9','201','209','204','210','205','108','206'],
+  '3': ['101','104','109','102','106','103','107','SP1','105','SP9','202','207','201','209','204','210','205','108','206','SP10'],
+  '4': ['101','104','109','102','106','103','107','SP1','105','SP9','202','207','201','209','204','210','205','108','206','SP10']
+};
+
+const SP_OT_POINTS = ['SP2','SP3','SP4','SP5','SP6','SP7','SP8','SP11'];
+const SP_MAPPING = {
+  SP1: ['101'], SP2: ['102','103'], SP3: ['104'], SP4: ['105'],
+  SP5: ['106','107'], SP6: ['108','109'], SP7: ['201'], SP8: ['202'],
+  SP9: ['204','207'], SP10: ['205','206'], SP11: ['209','210']
+};
+
+const DEFAULT_TIME_RULES = {
+  MORNING: [
+    { name:'กลุ่ม 1', booths:['101','104','105','201','202'], slots:[
+      {start:'08:00',end:'10:00',role:'เจ้าของตู้'},{start:'10:00',end:'12:00',role:'SP'},
+      {start:'12:00',end:'14:00',role:'เจ้าของตู้'},{start:'14:00',end:'16:00',role:'SP'},{start:'16:00',end:'17:00',role:'เจ้าของตู้'}
+    ]},
+    { name:'กลุ่ม 2', booths:['103','107','109','204','205','209'], slots:[
+      {start:'08:00',end:'09:00',role:'เจ้าของตู้'},{start:'09:00',end:'10:30',role:'SP'},
+      {start:'10:30',end:'13:00',role:'เจ้าของตู้'},{start:'13:00',end:'14:30',role:'SP'},{start:'14:30',end:'17:00',role:'เจ้าของตู้'}
+    ]},
+    { name:'กลุ่ม 3', booths:['102','106','108','207','206','210'], slots:[
+      {start:'08:00',end:'10:30',role:'เจ้าของตู้'},{start:'10:30',end:'12:00',role:'SP'},
+      {start:'12:00',end:'14:30',role:'เจ้าของตู้'},{start:'14:30',end:'16:00',role:'SP'},{start:'16:00',end:'17:00',role:'เจ้าของตู้'}
+    ]}
+  ],
+  NIGHT: [
+    { name:'กลุ่ม 1', booths:['101','104','105','201','202'], slots:[
+      {start:'17:00',end:'20:00',role:'เจ้าของตู้'},{start:'20:00',end:'23:00',role:'SP'},
+      {start:'23:00',end:'02:00',role:'เจ้าของตู้'},{start:'02:00',end:'05:00',role:'SP'},
+      {start:'05:00',end:'06:30',role:'เจ้าของตู้'},{start:'06:30',end:'07:00',role:'SP'},{start:'07:00',end:'08:00',role:'เจ้าของตู้'}
+    ]},
+    { name:'กลุ่ม 2', booths:['103','106','108','204','205','209'], slots:[
+      {start:'17:00',end:'19:00',role:'เจ้าของตู้'},{start:'19:00',end:'21:00',role:'SP'},
+      {start:'21:00',end:'02:00',role:'เจ้าของตู้'},{start:'02:00',end:'05:00',role:'SP'},
+      {start:'05:00',end:'06:00',role:'เจ้าของตู้'},{start:'06:00',end:'06:30',role:'SP'},{start:'06:30',end:'08:00',role:'เจ้าของตู้'}
+    ]},
+    { name:'กลุ่ม 3', booths:['102','107','109','207','206','210'], slots:[
+      {start:'17:00',end:'21:00',role:'เจ้าของตู้'},{start:'21:00',end:'02:00',role:'SP'},
+      {start:'02:00',end:'05:00',role:'เจ้าของตู้'},{start:'05:00',end:'06:00',role:'เจ้าของตู้'},
+      {start:'06:00',end:'06:30',role:'SP'},{start:'06:30',end:'08:00',role:'เจ้าของตู้'}
+    ]}
+  ]
+};
+
+const RAW_EMPLOYEES = [
+  ['670177','นาย','พงศกร สมบูรณ์พงศ์','1','ปกติ','บรู'],
+  ['4600195','นางสาว','ณัฎฐณิชา เจริญทรัพย์มณี','1','ปกติ','แอมป์'],
+  ['4600196','นางสาว','เสาวนีย์ เศวตธีรพงศ์','1','ปกติ','กวาง'],
+  ['4600197','นางสาว','อะมีนา เศรษฐนันท์','1','ปกติ','แต๋ม'],
+  ['4600215','นาง','ยุพิน โจระสา','1','ปกติ','นาง'],
+  ['4600217','นางสาว','คำมี สาประวัติ','1','ปกติ','แต'],
+  ['4600219','นางสาว','วราภรณ์ เทพพิทักษ์','1','ปกติ','จุ๋ม'],
+  ['4600232','นางสาว','ชมัยพร กัณหา','1','ปกติ','ตุ่น'],
+  ['4600234','นาย','สมนึก เรณู','1','ปกติ','นึก'],
+  ['4600237','นางสาว','แสงจันทร์ ลายแก้ว','1','ปกติ','แสง'],
+  ['4600250','นางสาว','บุษยา เจริญใจ','1','ปกติ','น้อง'],
+  ['4600252','นางสาว','โชติกา ทานะเวช','1','ปกติ','ดาว'],
+  ['4620003','นางสาว','กุณทลี สุนทรนัฎ','1','ปกติ','มด'],
+  ['9670237','นางสาว','จันทร์จิรา ชาลีพรม','1','ปกติ','มาย'],
+  ['9670246','นางสาว','สรวงสุดา ลือวัฒนะ','1','ลาออก','ฟ้า'],
+  ['9670248','นางสาว','นันทิศา สียิ่ง','1','ปกติ','นัน'],
+  ['9670249','นางสาว','รวิวรรณ พุทธขันธ์','1','ปกติ','บีม'],
+  ['9670250','นางสาว','ธนพร บัวผัน','1','ปกติ','แพร'],
+  ['9670260','นาย','ตะวัน มีผล','1','ปกติ','ตะวัน'],
+  ['9670270','นางสาว','กวินนา เจริญมงคลศิริ','1','ปกติ','ดรีม'],
+  ['9670274','นาย','ธนาวุฒิ รัตนะวัน','1','ปกติ','บูม'],
+  ['9680050','นางสาว','กรกนก เพ็งเพชร','1','ปกติ','เมย์'],
+  ['9690099','นางสาว','ณัฐธิดา จอมสังข์','1','ปกติ','นัท'],
+  ['9690100','นางสาว','จณิตา คล้ายบุญมี','1','ปกติ','นุ่น'],
+
+  ['670184','นางสาว','ปัญญารัตน์ ธัญญพืช','2','ปกติ','แป๋ม'],
+  ['4620161','นาย','ธิติภัทร อินทร์สุวรรณ์','2','ปกติ','มอส'],
+  ['4600213','นางสาว','ชลฑิชา สุพิทิพย์','2','ปกติ','สาว'],
+  ['4620159','นางสาว','สุพิชชา คชทิน','2','ปกติ','แป้ง'],
+  ['4600204','นางสาว','วันนา สีทอง','2','ปกติ','ยาย'],
+  ['4600207','นางสาว','ภัคจิรา ไชยยอดน้อย','2','ปกติ','อ้วน'],
+  ['4600212','นางสาว','ดาริกา เอี่ยมป้อ','2','ปกติ','ดา'],
+  ['4600218','นางสาว','ภัทรภรณ์ ไกรทอง','2','ปกติ','จิ๊บ'],
+  ['4600226','นางสาว','ธันย์ชิตา มะลินิล','2','ปกติ','แอ็ป'],
+  ['4600239','นางสาว','ศรุตยา วงศ์วิเชียร','2','ปกติ','รุ้ง'],
+  ['4600244','นาย','วิทยา มุ่งสระกลาง','2','ปกติ','วิทย์'],
+  ['4600247','นางสาว','ณัฐวรรณ เพชรโทยา','2','ปกติ','แนท'],
+  ['4610423','นางสาว','ชญานี สิริประดับ','2','ปกติ','เมย์'],
+  ['4620156','นางสาว','สุพรรษา ก้านเพ็ชร','2','ปกติ','แนน'],
+  ['9670241','นางสาว','อรฤทัย เสาธงทอง','2','ปกติ','แนน'],
+  ['9670243','นาย','จีรวัฒน์ เสือจันทร์','2','ปกติ','อั้ม'],
+  ['9670259','นางสาว','วราทิพย์ เลิศฐากีรติสกุล','2','ปกติ','จ๊ะจ๋า'],
+  ['9670262','นางสาว','อุษา การะภักดี','2','ปกติ','เนส'],
+  ['9670263','นางสาว','สุนิสา เชาว์สุวรรณ','2','ปกติ','เมย์'],
+  ['9670265','นาย','ทศพร นิพัทธ์นันทพร','2','ปกติ','โอ'],
+  ['9670266','นางสาว','อาภาภรณ์ ดวงกุลสา','2','ปกติ','เปิ้ล'],
+  ['9670267','นาย','ภานุพงศ์ เกื้อกิจ','2','ปกติ','คิม'],
+  ['9670269','นางสาว','อริญา หนูรุ่น','2','ปกติ','กิ่ง'],
+  ['4620152','นาย','สรศักดิ์ ศิริจันทร์','2','ปกติ','คิม'],
+
+  ['670175','นางสาว','สิรีธร เอี่ยมละเอียด','3','ปกติ','ชีส'],
+  ['4600220','นางสาว','ดารา แซมทอง','3','ปกติ','นาง'],
+  ['4600221','นางสาว','พัชรินทร์ ดีหมี','3','ปกติ','น้ำ'],
+  ['4600224','นางสาว','พิชญากาญจน์ บรรยงค์','3','ปกติ','นิ้ง'],
+  ['4600225','นางสาว','เยาว์มาลย์ โกฎิลออง','3','ปกติ','จอย'],
+  ['4600227','นางสาว','วรัทยา เชียงสกุล','3','ปกติ','บีม'],
+  ['4600230','นางสาว','มะลิวรรณ โสภาวาง','3','ปกติ','ยูลิ'],
+  ['4600231','นาย','สิทธิพล พุ่มเพชร','3','ปกติ','พล'],
+  ['4600238','นางสาว','กัลยา ทองสัมฤทธิ์','3','ปกติ','ยา'],
+  ['4600246','นางสาว','ณัฐฐิกา รักตะรัตนา','3','ปกติ','เอ๋'],
+  ['4600248','นางสาว','กรชนก ประจักษ์นิลมณี','3','ปกติ','อ้อย'],
+  ['4600253','นางสาว','วันวิสา อินทร์วิเชียร','3','ปกติ','อ้อ'],
+  ['4620160','นางสาว','มนัสชนก เคราะห์ดี','3','ปกติ','ทราย'],
+  ['9670239','นางสาว','พนิดา รุณเรศ','3','ปกติ','พลอย'],
+  ['9670242','นางสาว','ธัญสินี ธรรมวงค์','3','ปกติ','มุข'],
+  ['9670244','นาย','ณัฐวัฒน์ เกตุกาง','3','ปกติ','บิว'],
+  ['9670254','นางสาว','ชนิดา คุ้มสุวรรณ์','3','ปกติ','หมิว'],
+  ['9670255','นาง','อรบุษป์ เฉลิมวุฒิ','3','ปกติ','แหม่ม'],
+  ['9670257','นางสาว','ศศิวิมล เสาโกมุท','3','ปกติ','หมิง'],
+  ['9670261','นาย','เกียรติศักดิ์ บุญเกิด','3','ปกติ','เอ็ม'],
+  ['9670264','นาย','อชิตพล อ้วนคำ','3','ปกติ','ฝ้าย'],
+  ['9670374','ว่าที่ ร.ต.','ธรรศพงศ์ เสรีนราพัฒน์','3','ปกติ','กร'],
+  ['9670375','นาย','พรเทพ คำมะณีจันทร์','3','ปกติ','แบด'],
+  ['9690098','นาย','ณัฐวุฒิ เฉลิมวุฒิ','3','ปกติ','ทอย'],
+
+  ['670176','นางสาว','จิดาภา อินไชยะ','4','ปกติ','บลูม'],
+  ['4600194','นางสาว','ชนิดาภา โพธิ์น้อยยัง','4','ปกติ','รัตน์'],
+  ['4600203','นางสาว','นภาพร แซ่ตั้ง','4','ปกติ','ปลา'],
+  ['4600206','นาย','พิเชษฐ์ สิทธิกรณ์ไกร','4','ปกติ','เชษฐ์'],
+  ['4600214','นางสาว','กาญจนา เกษตสิน','4','ปกติ','กุ๊ก'],
+  ['4600222','นางสาว','จันทกาญน์ เกษี','4','ปกติ','ภา'],
+  ['4600223','นางสาว','ยุรีย์ อินทนะ','4','ปกติ','โจ๊ะ'],
+  ['4600228','นางสาว','สายพิน ทองพ่วง','4','ปกติ','เอ'],
+  ['4600229','นางสาว','ยุภา ทองพ่วง','4','ปกติ','บี'],
+  ['4600235','นางสาว','ทิพาพร สิงห์คุ้ม','4','ปกติ','แจน'],
+  ['4600243','นางสาว','สนทญา เนี่ยมทอง','4','ปกติ','สน'],
+  ['4620002','นางสาว','สุชาดา กลั่นแตง','4','ปกติ','อึ่ง'],
+  ['9660064','นางสาว','บัวแก้ว หะริวงษ์','4','ปกติ','แก้ว'],
+  ['9670245','นางสาว','สุนิษา นามศิริ','4','ปกติ','หมิว'],
+  ['9670247','นาย','วสันต์ มานหมัด','4','ปกติ','เฟา'],
+  ['9670251','นางสาว','ศิริลักษณ์ เครือดวงคำ','4','ปกติ','เอิน'],
+  ['9670252','นาย','วัชรากร สรเดช','4','ปกติ','บีเอ็ม'],
+  ['9670253','นางสาว','ชลิตา ผิวผ่อง','4','ปกติ','ป็อป'],
+  ['9670256','นางสาว','จุฑามาศ ศรีโนนิน','4','ปกติ','ออย'],
+  ['9670258','นางสาว','จิรัชฎา บุบผานนท์','4','ปกติ','ตั๊ก'],
+  ['9670271','นางสาว','เฌอรินรดา อาภาศิริเกื้อกูล','4','ปกติ','ออม'],
+  ['9670273','นาย','ประทานพร เศวตศิลา','4','ปกติ','ปอม'],
+  ['9680049','นางสาว','รัตนาภรณ์ เพ็งเพชร','4','ปกติ','มีน'],
+  ['9690102','จ.ส.ท.','โดม ยะตะโคตร','4','ปกติ','โดม'],
+
+  ['4600211','นาย','อภิเดช ราชคำ','OFFICE','ปกติ','แอ่ง'],
+  ['4600255','นาง','ภัททิยา บัวทอง','OFFICE','ปกติ','หน่อย'],
+  ['4600257','นางสาว','สิริพร จันทร์แสง','OFFICE','ปกติ','โบว์'],
+  ['9670238','นางสาว','นิจินดา สารศรี','OFFICE','ปกติ','บ๋อม'],
+  ['9690101','นางสาว','นริศรา ภู่พิพัฒน์ภิญโญ','OFFICE','ปกติ','หญิง']
+];
+
+const ROLE_LABELS = {
+  FIELD: 'ประจำตู้ / SP',
+  BO_HEAD: 'หัวหน้าผลัด',
+  BO_DEP: 'รองหัวหน้าผลัด',
+  BO_ADM1: 'ธุรการ 1',
+  BO_ADM2: 'ธุรการ 2'
+};
+
+function getBackOfficeRoleFor(shift, fullName) {
+  const first = fullName.split(' ')[0];
+  const cfg = BACKOFFICE_ASSIGN[shift];
+  if (!cfg) return 'FIELD';
+  for (const [roleKey, fName] of Object.entries(cfg)) {
+    if (first === fName) return roleKey;
+  }
+  return 'FIELD';
+}
+
+const DEFAULT_REF_SP = Object.entries(SP_MAPPING).map(([sp, booths]) => ({
+  sp,
+  booths: booths.join(', '),
+  status: SP_OT_POINTS.includes(sp) ? 'OT' : 'REGULAR',
+  note: ''
+}));
+
+function createDefaultState() {
+  return {
+    employees: RAW_EMPLOYEES.map((r, i) => ({
+      id: 'E' + (i + 1), code: r[0], title: r[1], name: r[2],
+      shift: r[3], status: r[4], nick: r[5],
+      role: getBackOfficeRoleFor(r[3], r[2])
+    })),
+    rotations: JSON.parse(JSON.stringify(DEFAULT_ROTATIONS)),
+    timeRules: JSON.parse(JSON.stringify(DEFAULT_TIME_RULES)),
+    spOtRecords: {},
+    refSpRows: JSON.parse(JSON.stringify(DEFAULT_REF_SP))
+  };
+}
+
+let state = (() => {
+  try {
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (s) {
+      const parsed = JSON.parse(s);
+      if (!parsed.refSpRows) parsed.refSpRows = JSON.parse(JSON.stringify(DEFAULT_REF_SP));
+      return parsed;
+    }
+  } catch(e){}
+  return createDefaultState();
+})();
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function resetDefaultState() {
+  if (!confirm('รีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้น V6?')) return;
+  state = createDefaultState();
+  saveState();
+  refreshAll();
+}
+
+let rotShift = 'MORNING';
+let spMapShift = '2';
+let cfgShift = '1';
+let cfgTimeShift = 'MORNING';
+let empFilter = 'ALL';
+
+// === CORE MATH ===
+function diffDays(a, b) {
+  return Math.round((new Date(a + 'T00:00:00') - new Date(b + 'T00:00:00')) / 86400000);
+}
+function getDutyForDate(dateStr) {
+  const d = diffDays(dateStr, ANCHOR_DATE);
+  const idx = ((d % 4) + 4) % 4;
+  return { ...SHIFT_CYCLE[idx], dayDiff: d };
+}
+function getShiftTypeForGroup(group, dateStr) {
+  const duty = getDutyForDate(dateStr);
+  if (duty.morning === group) return 'MORNING';
+  if (duty.night === group) return 'NIGHT';
+  return 'OFF';
+}
+function getOrderedFieldStaff(group) {
+  const nameOrder = ROTATION_NAME_ORDER[group] || [];
+  const allGroup = state.employees.filter(e => e.shift === group && e.status === 'ปกติ');
+  const ordered = [];
+  nameOrder.forEach(first => {
+    const found = allGroup.find(e => e.name.split(' ')[0] === first);
+    if (found) ordered.push(found);
+  });
+  return ordered;
+}
+function getAssignmentMapForGroup(dateStr, group, shiftType) {
+  const rotList = state.rotations[group] || [];
+  const staff = getOrderedFieldStaff(group);
+  const n = Math.max(1, staff.length);
+  const pairStartDiff = diffDays(dateStr, PAIR_ANCHORS[group]) - (shiftType === 'NIGHT' ? 1 : 0);
+  const cycleNum = Math.floor(pairStartDiff / 4);
+  const map = {};
+  rotList.forEach((pt, pIdx) => {
+    const empIdx = ((pIdx - cycleNum) % n + n) % n;
+    map[pt] = staff[empIdx] || null;
+  });
+  return { group, map, cycleNum };
+}
+function getAssignmentMap(dateStr, shiftType) {
+  const duty = getDutyForDate(dateStr);
+  const group = shiftType === 'MORNING' ? duty.morning : duty.night;
+  return getAssignmentMapForGroup(dateStr, group, shiftType);
+}
+function formatThaiDate(dateStr) {
+  const months = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return { day: d, month: months[m-1], year: y + 543 };
+}
+function timeToMin(t) {
+  if (!t || !t.includes(':')) return 0;
+  const [h, m] = t.split(':').map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
+function normalizeTimeStr(raw) {
+  if (!raw) return '';
+  let s = raw.trim().replace(/\./g, ':');
+  const m = s.match(/^(\d{1,2}):(\d{1,2})$/);
+  if (!m) return s;
+  return `${String(Math.min(23, parseInt(m[1], 10))).padStart(2, '0')}:${String(Math.min(59, parseInt(m[2], 10))).padStart(2, '0')}`;
+}
+function formatLookupTimeInput(el) {
+  if (el.value.includes('.')) el.value = el.value.replace(/\./g, ':');
+}
+function isTimeInSlot(targetT, s, e) {
+  if (!targetT) return false;
+  const tm = timeToMin(targetT), sm = timeToMin(s), em = timeToMin(e);
+  return em <= sm ? (tm >= sm || tm < em) : (tm >= sm && tm < em);
+}
+
+// === TABS ===
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  if (name === 'rotation') renderSignInSheet();
+  if (name === 'lookup') { onLookupDateChange(); }
+  if (name === 'schedule') renderSchedule();
+  if (name === 'config') { renderCfgRot(); renderCfgTimes(); }
+  if (name === 'employees') renderEmployees();
+}
+
+// === TAB 1: SIGN-IN SHEET + SP OT ===
+function setRotShift(val, btn) {
+  rotShift = val;
+  document.querySelectorAll('#rotShiftBtns .pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderSignInSheet();
+}
+function getOtEntry(dateStr, shiftType, spCode) {
+  return state.spOtRecords[`${dateStr}_${shiftType}_${spCode}`] || { group: '', name: '' };
+}
+function updateOtEntry(dateStr, shiftType, spCode, field, value) {
+  const key = `${dateStr}_${shiftType}_${spCode}`;
+  if (!state.spOtRecords[key]) state.spOtRecords[key] = { group: '', name: '' };
+  state.spOtRecords[key][field] = value;
+  saveState();
+  renderSignInSheetOnly();
+}
+function isEmpHighlighted(emp, q) {
+  if (!q || !emp) return false;
+  const ql = q.trim().toLowerCase();
+  if (!ql) return false;
+  return (emp.name || '').toLowerCase().includes(ql)
+    || (emp.nick || '').toLowerCase().includes(ql)
+    || (emp.code || '').toLowerCase().includes(ql);
+}
+function formatPersonCell(emp, otEntry = null, isNA = false, highlightQ = '') {
+  if (isNA) return `<td class="name-cell is-na">N/A</td>`;
+  if (emp) {
+    const first = emp.name.split(' ')[0];
+    const hl = isEmpHighlighted(emp, highlightQ) ? ' is-highlighted' : '';
+    return `<td class="name-cell${hl}">${first}<small>(${emp.nick})</small></td>`;
+  }
+  if (otEntry && otEntry.name) {
+    const ql = (highlightQ || '').trim().toLowerCase();
+    const hl = (ql && otEntry.name.toLowerCase().includes(ql)) ? ' is-highlighted' : '';
+    return `<td class="name-cell is-ot${hl}">${otEntry.name}<small>(OT ผลัด ${otEntry.group || '-'})</small></td>`;
+  }
+  return `<td class="name-cell" style="color:#94a3b8;">-</td>`;
+}
+function buildSignInHtml(ds, shiftType, highlightQ = '') {
+  const { group, map } = getAssignmentMap(ds, shiftType);
+  const td = formatThaiDate(ds);
+  const shiftLabel = shiftType === 'MORNING' ? 'กะเช้า' : 'กะดึก';
+  const boRole = (r) => state.employees.find(e => e.shift === group && e.status === 'ปกติ' && e.role === r);
+  const otOf = (sp) => getOtEntry(ds, shiftType, sp);
+
+  return `
+    <div class="sheet-header-banner">
+      <div class="sheet-title">ผลัด ${group} ${shiftLabel} &nbsp;&nbsp;|&nbsp;&nbsp; วันที่ ${td.day} ${td.month} ${td.year}</div>
+      <div class="sheet-subtitle">ใบเซ็นชื่อรับทราบจุดทำงาน ก่อนปฏิบัติงาน (CARPARK FZ.) ** หมายเหตุ : เซ็นต์ชื่อตัวบรรจงเท่านั้น **</div>
+    </div>
+    <table class="sheet-table">
+      <tr><th colspan="4" class="sec-bar">OFFICE (แบล็คออฟฟิศประจำผลัด 4 คน)</th></tr>
+      <tr>
+        <th class="sub-head" width="25%">หัวหน้าผลัด</th>
+        <th class="sub-head" width="25%">รองหัวหน้าผลัด</th>
+        <th class="sub-head" width="25%">ธุรการ 1</th>
+        <th class="sub-head" width="25%">ธุรการ 2</th>
+      </tr>
+      <tr>
+        ${formatPersonCell(boRole('BO_HEAD'), null, false, highlightQ)}${formatPersonCell(boRole('BO_DEP'), null, false, highlightQ)}${formatPersonCell(boRole('BO_ADM1'), null, false, highlightQ)}${formatPersonCell(boRole('BO_ADM2'), null, false, highlightQ)}
+      </tr>
+      <tr><td class="sign-cell">ลายเซ็น</td><td class="sign-cell">ลายเซ็น</td><td class="sign-cell">ลายเซ็น</td><td class="sign-cell">ลายเซ็น</td></tr>
+    </table>
+    <table class="sheet-table">
+      <tr><th colspan="9" class="sec-bar">ประตู GH : 1</th></tr>
+      <tr>${['1-01','1-02','1-03','1-04','1-05','1-06','1-07','1-08','1-09'].map(x => `<th class="sub-head">GH ${x}</th>`).join('')}</tr>
+      <tr>${['101','102','103','104','105','106','107','108','109'].map(b => formatPersonCell(map[b], null, false, highlightQ)).join('')}</tr>
+      <tr>${'<td class="sign-cell">ลายเซ็น</td>'.repeat(9)}</tr>
+    </table>
+    <table class="sheet-table">
+      <tr>
+        <th class="sp-head" width="12%">SP : 1<br><small>GH 1-01</small></th>
+        <th class="sp-head" width="20%">SP : 2<br><small>GH 1-02 / 1-03</small></th>
+        <th class="sp-head" width="14%">SP : 3<br><small>GH 1-04</small></th>
+        <th class="sp-head" width="14%">SP : 4<br><small>GH 1-05</small></th>
+        <th class="sp-head" width="20%">SP : 5<br><small>GH 1-06 / 1-07</small></th>
+        <th class="sp-head" width="20%">SP : 6<br><small>GH 1-08 / 1-09</small></th>
+      </tr>
+      <tr>
+        ${formatPersonCell(map['SP1'], otOf('SP1'), false, highlightQ)}${formatPersonCell(map['SP2'], otOf('SP2'), false, highlightQ)}
+        ${formatPersonCell(map['SP3'], otOf('SP3'), false, highlightQ)}${formatPersonCell(map['SP4'], otOf('SP4'), false, highlightQ)}
+        ${formatPersonCell(map['SP5'], otOf('SP5'), false, highlightQ)}${formatPersonCell(map['SP6'], otOf('SP6'), false, highlightQ)}
+      </tr>
+      <tr>${'<td class="sign-cell">ลายเซ็น</td>'.repeat(6)}</tr>
+    </table>
+    <table class="sheet-table">
+      <tr><th colspan="10" class="sec-bar">ประตู GH : 2</th></tr>
+      <tr>
+        <th class="sub-head">GH 2-01</th><th class="sub-head">GH 2-02</th><th class="sub-head">GH 2-03</th>
+        <th class="sub-head">GH 2-05</th><th class="sub-head">GH 2-06</th><th class="sub-head">GH 2-04</th>
+        <th class="sub-head">GH 2-07</th><th class="sub-head">GH 2-08</th><th class="sub-head">GH 2-09 / 203</th>
+        <th class="sub-head">GH 2-10</th>
+      </tr>
+      <tr>
+        ${formatPersonCell(map['201'], null, false, highlightQ)}${formatPersonCell(map['202'], null, false, highlightQ)}${formatPersonCell(null,null,true)}
+        ${formatPersonCell(map['205'], null, false, highlightQ)}${formatPersonCell(map['206'], null, false, highlightQ)}${formatPersonCell(map['204'], null, false, highlightQ)}
+        ${formatPersonCell(map['207'], null, false, highlightQ)}${formatPersonCell(null,null,true)}${formatPersonCell(map['209'], null, false, highlightQ)}${formatPersonCell(map['210'], null, false, highlightQ)}
+      </tr>
+      <tr>${'<td class="sign-cell">ลายเซ็น</td>'.repeat(10)}</tr>
+    </table>
+    <table class="sheet-table">
+      <tr>
+        <th class="sp-head" width="12%">SP : 7<br><small>GH 2-01</small></th>
+        <th class="sp-head" width="12%">SP : 8<br><small>GH 2-02</small></th>
+        <th class="sp-head" width="10%">SP : N/A<br><small>GH N/A</small></th>
+        <th class="sp-head" width="18%">SP : 9<br><small>GH 2-05 / 2-06</small></th>
+        <th class="sp-head" width="18%">SP : 10<br><small>GH 2-04 / 2-07</small></th>
+        <th class="sp-head" width="10%">SP : N/A<br><small>GH N/A</small></th>
+        <th class="sp-head" width="20%">SP : 11<br><small>GH 2-09 / 2-10</small></th>
+      </tr>
+      <tr>
+        ${formatPersonCell(map['SP7'], otOf('SP7'), false, highlightQ)}${formatPersonCell(map['SP8'], otOf('SP8'), false, highlightQ)}
+        ${formatPersonCell(null,null,true)}${formatPersonCell(map['SP9'], otOf('SP9'), false, highlightQ)}
+        ${formatPersonCell(map['SP10'], otOf('SP10'), false, highlightQ)}${formatPersonCell(null,null,true)}${formatPersonCell(map['SP11'], otOf('SP11'), false, highlightQ)}
+      </tr>
+      <tr>${'<td class="sign-cell">ลายเซ็น</td>'.repeat(7)}</tr>
+    </table>
+  `;
+}
+function renderSignInSheetOnly() {
+  const ds = document.getElementById('rotDate').value;
+  if (!ds) return;
+  document.getElementById('signInSheetContainer').innerHTML = buildSignInHtml(ds, rotShift);
+}
+function renderSignInSheet() {
+  renderSignInSheetOnly();
+  const ds = document.getElementById('rotDate').value;
+  if (!ds) return;
+  const td = formatThaiDate(ds);
+  const duty = getDutyForDate(ds);
+  const curGroup = rotShift === 'MORNING' ? duty.morning : duty.night;
+  document.getElementById('otShiftInfo').textContent = `วันที่ ${td.day}/${td.month}/${td.year} • ${rotShift==='MORNING'?'กะเช้า':'กะดึก'} (ผลัด ${curGroup})`;
+
+  document.getElementById('spOtTableBody').innerHTML = SP_OT_POINTS.map(sp => {
+    const entry = getOtEntry(ds, rotShift, sp);
+    return `
+      <tr>
+        <td>${td.day}/${ds.split('-')[1]}/${td.year}</td>
+        <td><strong>${sp.replace('SP','SP : ')}</strong></td>
+        <td>
+          <select onchange="updateOtEntry('${ds}','${rotShift}','${sp}','group',this.value)">
+            <option value="">-</option>
+            <option value="1" ${entry.group==='1'?'selected':''}>ผลัด 1</option>
+            <option value="2" ${entry.group==='2'?'selected':''}>ผลัด 2</option>
+            <option value="3" ${entry.group==='3'?'selected':''}>ผลัด 3</option>
+            <option value="4" ${entry.group==='4'?'selected':''}>ผลัด 4</option>
+          </select>
+        </td>
+        <td><input type="text" value="${entry.name||''}" placeholder="ระบุชื่อพนักงาน OT..." oninput="updateOtEntry('${ds}','${rotShift}','${sp}','name',this.value)"></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// === TAB 2: DATE-TIME LOOKUP (V5) ===
+function onLookupDateChange() {
+  const ds = document.getElementById('lookupDate').value;
+  if (!ds) return;
+  const duty = getDutyForDate(ds);
+  // 1.1 Auto-switch SP mapping to the morning shift group on that date
+  spMapShift = duty.morning;
+  document.querySelectorAll('#spMapShiftBtns .pill').forEach(p => {
+    p.classList.toggle('active', p.textContent.trim() === `ผลัด ${spMapShift}`);
+  });
+  const monthInput = document.getElementById('lookupScheduleMonth');
+  if (monthInput) monthInput.value = ds.slice(0, 7);
+  renderSpMapping();
+  renderReferenceSpTable(ds, duty);
+  renderLookupSchedule();
+}
+function setSpMapShift(s, btn) {
+  spMapShift = s;
+  document.querySelectorAll('#spMapShiftBtns .pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderSpMapping();
+}
+function renderSpMapping() {
+  const rotList = state.rotations[spMapShift] || [];
+  const spInShift = rotList.filter(x => x.startsWith('SP'));
+  document.getElementById('spMapShiftNote').textContent = `การเวียนจุดของ ผลัด ${spMapShift} (SP ประจำในลิสต์หมุนเวียน: ${spInShift.join(', ') || 'ไม่มี'})`;
+  document.getElementById('spMappingView').innerHTML = Object.entries(SP_MAPPING).map(([sp, b]) => {
+    const isRegular = spInShift.includes(sp);
+    return `<span class="badge ${isRegular?'b-sp':'b-ot'}" style="font-size:0.86rem; padding:6px 12px;">
+      <strong>${sp}</strong> → ตู้ ${b.join(', ')} <small>(ผลัด ${spMapShift}: ${isRegular?'SP ประจำ':'SP OT'})</small>
+    </span>`;
+  }).join('');
+}
+function updateRefSpRow(idx, field, value) {
+  if (!state.refSpRows || !state.refSpRows[idx]) return;
+  state.refSpRows[idx][field] = value;
+  saveState();
+}
+function resetRefSpTable() {
+  if (!confirm('รีเซ็ตตารางอ้างอิงจุด SP OT กลับเป็นค่าเริ่มต้น?')) return;
+  state.refSpRows = JSON.parse(JSON.stringify(DEFAULT_REF_SP));
+  saveState();
+  const ds = document.getElementById('lookupDate').value;
+  if (ds) renderReferenceSpTable(ds, getDutyForDate(ds));
+}
+function renderReferenceSpTable(ds, duty) {
+  const td = formatThaiDate(ds);
+  document.getElementById('refShiftBadges').innerHTML = `
+    <span class="badge b-morning">เช้า (${td.day} ${td.month}): ผลัด ${duty.morning}</span>
+    <span class="badge b-night">ดึก (${td.day} ${td.month}): ผลัด ${duty.night}</span>
+  `;
+  if (!state.refSpRows || !state.refSpRows.length) {
+    state.refSpRows = JSON.parse(JSON.stringify(DEFAULT_REF_SP));
+  }
+  document.getElementById('refSpTableBody').innerHTML = state.refSpRows.map((row, idx) => `
+    <tr>
+      <td><strong>${row.sp.replace('SP','SP : ')}</strong></td>
+      <td><input type="text" value="${row.booths || ''}" placeholder="เช่น 204, 207" oninput="updateRefSpRow(${idx},'booths',this.value)"></td>
+      <td>
+        <select onchange="updateRefSpRow(${idx},'status',this.value)">
+          <option value="OT" ${row.status==='OT'?'selected':''}>จุดเสริม OT มาตรฐาน</option>
+          <option value="REGULAR" ${row.status==='REGULAR'?'selected':''}>จุด SP ประจำผลัด</option>
+          <option value="NOTE" ${row.status==='NOTE'?'selected':''}>กำหนดเอง / อื่น ๆ</option>
+        </select>
+      </td>
+      <td><input type="text" value="${row.note || ''}" placeholder="พิมพ์ชื่อ/หมายเหตุอ้างอิง..." oninput="updateRefSpRow(${idx},'note',this.value)"></td>
+    </tr>
+  `).join('');
+}
+function selectLookupDateFromMatrix(ds) {
+  document.getElementById('lookupDate').value = ds;
+  onLookupDateChange();
+}
+function renderLookupSchedule() {
+  const val = document.getElementById('lookupScheduleMonth').value;
+  const tbl = document.getElementById('lookupScheduleTable');
+  if (!val || !tbl) return;
+  const selectedDs = document.getElementById('lookupDate').value;
+  const [y, m] = val.split('-').map(Number);
+  const days = new Date(y, m, 0).getDate();
+  let htmlStr = '<thead><tr><th class="sticky-col">ผลัด</th>';
+  for (let d = 1; d <= days; d++) {
+    const ds = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const sel = ds === selectedDs ? ' is-selected-day' : '';
+    htmlStr += `<th class="matrix-cell${sel}" onclick="selectLookupDateFromMatrix('${ds}')">${d}</th>`;
+  }
+  htmlStr += '</tr></thead><tbody>';
+  ['1','2','3','4'].forEach(g => {
+    htmlStr += `<tr><td class="sticky-col">ผลัด ${g}</td>`;
+    for (let d = 1; d <= days; d++) {
+      const ds = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const st = getShiftTypeForGroup(g, ds);
+      const cls = st==='MORNING'?'is-morning':st==='NIGHT'?'is-night':'is-off';
+      const sel = ds === selectedDs ? ' is-selected-day' : '';
+      htmlStr += `<td class="matrix-cell ${cls}${sel}" onclick="selectLookupDateFromMatrix('${ds}')">${st==='MORNING'?'ช':st==='NIGHT'?'ด':'-'}</td>`;
+    }
+    htmlStr += '</tr>';
+  });
+  tbl.innerHTML = htmlStr + '</tbody>';
+}
+function clearLookupTime() {
+  document.getElementById('lookupTime').value = '';
+}
+function clearLookup() {
+  document.getElementById('lookupQuery').value = '';
+  document.getElementById('lookupTime').value = '';
+  document.getElementById('lookupResult').innerHTML = '';
+}
+function normalizeBoothInput(raw) {
+  let s = raw.trim().toUpperCase().replace(/\s+/g, '');
+  if (s.startsWith('GH')) s = s.replace('GH', '').replace('-', '');
+  return s;
+}
+function runLookup() {
+  const ds = document.getElementById('lookupDate').value;
+  const timeEl = document.getElementById('lookupTime');
+  const tm = normalizeTimeStr(timeEl.value);
+  timeEl.value = tm;
+  const qRaw = document.getElementById('lookupQuery').value.trim();
+  const q = qRaw.toLowerCase();
+  const box = document.getElementById('lookupResult');
+  if (!ds || !qRaw) {
+    box.innerHTML = '<p style="color:var(--danger-text); margin-top:10px;">กรุณากรอกวันที่ และคำค้นหา (ชื่อ / เลขตู้ / SP)</p>';
+    return;
+  }
+
+  const boothCode = normalizeBoothInput(qRaw);
+  const isBoothSearch = (/^\d{3}$/.test(boothCode) || /^SP\d{1,2}$/.test(boothCode));
+
+  // 1) ค้นหาด้วยเลขตู้ -> แสดงไทม์ไลน์ทั้งวัน (08:00-17:00 และ 17:00-08:00)
+  if (isBoothSearch) {
+    const blocks = ['MORNING','NIGHT'].map(st => {
+      const { group, map } = getAssignmentMap(ds, st);
+      const owner = map[boothCode] || null;
+      const isSpPoint = boothCode.startsWith('SP');
+      const spKey = isSpPoint ? boothCode : Object.keys(SP_MAPPING).find(k => SP_MAPPING[k].includes(boothCode));
+      const spPerson = spKey ? map[spKey] : null;
+      const spOt = spKey ? getOtEntry(ds, st, spKey) : null;
+
+      const ownerName = owner ? `${owner.name.split(' ')[0]} (${owner.nick})` : (spOt && spOt.name ? `${spOt.name} (OT)` : 'ยังไม่ระบุ');
+      const spName = spPerson ? `${spPerson.name.split(' ')[0]} (${spKey})` : (spOt && spOt.name ? `${spOt.name} (${spKey} OT)` : `ไม่มีข้อมูล (${spKey || '-'})`);
+
+      let timelineHtml = '';
+      if (isSpPoint) {
+        timelineHtml = `<div class="timeline-item"><span class="timeline-time">${st==='MORNING'?'08.00–17.00':'17.00–08.00'} น.</span><span><strong>${ownerName}</strong> — ดูแลตู้ ${(SP_MAPPING[boothCode]||[]).join(', ')}</span></div>`;
+      } else {
+        const groups = state.timeRules[st] || [];
+        let matchedSlots = [];
+        groups.forEach(g => { if (g.booths.includes(boothCode)) matchedSlots = g.slots; });
+        if (matchedSlots.length) {
+          timelineHtml = matchedSlots.map(sl => {
+            const active = tm && isTimeInSlot(tm, sl.start, sl.end);
+            const who = sl.role === 'เจ้าของตู้' ? `${ownerName} (ประจำจุด)` : `${spName}`;
+            return `<div class="timeline-item ${active?'is-active':''}">
+              <span class="timeline-time">${sl.start.replace(':','.')}–${sl.end.replace(':','.')} น.</span>
+              <span>${who}</span>
+              ${active ? '<span class="badge b-sp">ช่วงเวลาที่ค้นหา</span>' : ''}
+            </div>`;
+          }).join('');
+        } else {
+          timelineHtml = `<div class="timeline-item"><span class="timeline-time">ทั้งกะ</span><span>${ownerName} (ประจำจุด)</span></div>`;
+        }
+      }
+
+      return `
+        <div class="result-hero ${st==='MORNING'?'morning':'night'}">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h3>${isSpPoint ? boothCode : 'ตู้ ' + boothCode} — ${st==='MORNING'?'กะเช้า (08:00–17:00)':'กะดึก (17:00–08:00)'}</h3>
+            <span class="badge ${st==='MORNING'?'b-morning':'b-night'}">ผลัด ${group}</span>
+          </div>
+          <div class="timeline-list">${timelineHtml}</div>
+        </div>
+      `;
+    }).join('');
+    box.innerHTML = blocks;
+    return;
+  }
+
+  // 2) ค้นหาด้วยชื่อ / ชื่อเล่น / คำใกล้เคียง
+  const matches = state.employees.filter(e =>
+    e.code.toLowerCase().includes(q) ||
+    e.name.toLowerCase().includes(q) ||
+    e.nick.toLowerCase().includes(q) ||
+    (e.name + ' ' + e.nick).toLowerCase().includes(q)
+  );
+  if (!matches.length) {
+    box.innerHTML = '<p style="color:var(--muted); margin-top:10px;">ไม่พบรายชื่อพนักงานหรือเลขตู้ที่ค้นหา</p>';
+    return;
+  }
+
+  const activeShift = tm ? ((timeToMin(tm) >= 8*60 && timeToMin(tm) < 17*60) ? 'MORNING' : 'NIGHT') : null;
+  box.innerHTML = matches.map(emp => {
+    if (emp.status !== 'ปกติ') return `<div class="result-hero neutral"><h3>${emp.title}${emp.name} (${emp.nick})</h3><span class="badge b-resigned">สถานะ: ลาออก</span></div>`;
+    if (emp.shift === 'OFFICE') return `<div class="result-hero neutral"><h3>${emp.title}${emp.name} (${emp.nick})</h3><span class="badge b-office">ออฟฟิศชั้น 6</span></div>`;
+
+    const empShift = getShiftTypeForGroup(emp.shift, ds);
+    const boNote = emp.role !== 'FIELD' ? ` • แบล็คออฟฟิศ: ${ROLE_LABELS[emp.role]}` : '';
+    if (empShift === 'OFF') {
+      return `<div class="result-hero neutral"><h3>${emp.title}${emp.name} (${emp.nick}) • ผลัด ${emp.shift}${boNote}</h3><span class="badge b-off">วันหยุดประจำผลัด</span></div>`;
+    }
+    const { map } = getAssignmentMap(ds, empShift);
+    const foundPt = Object.keys(map).find(k => map[k] && map[k].id === emp.id);
+    const isSP = foundPt && foundPt.startsWith('SP');
+    const shiftLabel = empShift === 'MORNING' ? 'กะเช้า (08:00–17:00)' : 'กะดึก (17:00–08:00)';
+    let roleTxt = emp.role !== 'FIELD' ? `แบล็คออฟฟิศ (${ROLE_LABELS[emp.role]})` : 'ประจำจุด';
+    if (isSP) roleTxt = `สนับสนุน/แทนตู้: ${(SP_MAPPING[foundPt] || []).join(', ')}`;
+    else if (foundPt && tm) {
+      const groups = state.timeRules[empShift] || [];
+      for (const g of groups) {
+        if (g.booths.includes(foundPt)) {
+          const sl = g.slots.find(s => isTimeInSlot(tm, s.start, s.end));
+          if (sl) roleTxt = `${sl.role} (${sl.start}–${sl.end})`;
+        }
+      }
+    }
+    const timeNote = activeShift && activeShift !== empShift ? ' (นอกเวลากะที่เลือก)' : '';
+    return `
+      <div class="result-hero ${empShift==='MORNING'?'morning':'night'}">
+        <h3>${emp.title}${emp.name} (${emp.nick})</h3>
+        <div class="info-grid">
+          <div class="info-item"><small>ผลัด / กะ</small><strong>ผลัด ${emp.shift} • ${shiftLabel}${timeNote}</strong></div>
+          <div class="info-item"><small>จุดปฏิบัติงาน</small><strong style="color:var(--primary);">${foundPt ? (isSP ? foundPt : 'ตู้ ' + foundPt) : '-'}</strong></div>
+          <div class="info-item"><small>บทบาท / สถานะ</small><strong>${roleTxt}</strong></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// === TAB 3: SCHEDULE (V5: Search & Yellow Highlight) ===
+function renderSchedule() {
+  const val = document.getElementById('scheduleMonth').value;
+  if (!val) return;
+  const q = (document.getElementById('schedSearch').value || '').trim().toLowerCase();
+  const matchedShifts = new Set();
+  const matchedNames = [];
+  if (q) {
+    state.employees.forEach(e => {
+      if (e.status === 'ปกติ' && e.shift !== 'OFFICE') {
+        if (e.name.toLowerCase().includes(q) || e.nick.toLowerCase().includes(q) || e.code.toLowerCase().includes(q)) {
+          matchedShifts.add(e.shift);
+          matchedNames.push(`${e.name.split(' ')[0]} (${e.nick} • ผลัด ${e.shift})`);
+        }
+      }
+    });
+  }
+  const infoEl = document.getElementById('schedSearchInfo');
+  if (q) {
+    infoEl.textContent = matchedShifts.size
+      ? `พบข้อมูลตรงกับ: ${matchedNames.slice(0, 6).join(', ')}${matchedNames.length > 6 ? ' ...' : ''} — ไฮไลต์สีเหลืองแล้ว`
+      : `ไม่พบรายชื่อ "${q}" ในผลัด 1–4`;
+  } else {
+    infoEl.textContent = '';
+  }
+
+  const [y, m] = val.split('-').map(Number);
+  const days = new Date(y, m, 0).getDate();
+  let html = '<thead><tr><th class="sticky-col">ผลัด</th>';
+  for (let d = 1; d <= days; d++) html += `<th class="matrix-cell">${d}</th>`;
+  html += '</tr></thead><tbody>';
+  ['1','2','3','4'].forEach(g => {
+    const isHL = matchedShifts.has(g);
+    html += `<tr class="${isHL?'row-highlight':''}"><td class="sticky-col">ผลัด ${g}${isHL?' ★':''}</td>`;
+    for (let d = 1; d <= days; d++) {
+      const ds = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const st = getShiftTypeForGroup(g, ds);
+      const cls = st==='MORNING'?'is-morning':st==='NIGHT'?'is-night':'is-off';
+      html += `<td class="matrix-cell ${cls}" onclick="showScheduleDetail('${ds}','${g}','${st}')">${st==='MORNING'?'ช':st==='NIGHT'?'ด':'-'}</td>`;
+    }
+    html += '</tr>';
+  });
+  document.getElementById('scheduleTable').innerHTML = html + '</tbody>';
+  const detailCard = document.getElementById('scheduleDetailCard');
+  if (detailCard && detailCard.style.display !== 'none' && detailCard.dataset.ds && detailCard.dataset.st !== 'OFF') {
+    document.getElementById('scheduleDetailBody').innerHTML = `<div class="sheet-wrap">${buildSignInHtml(detailCard.dataset.ds, detailCard.dataset.st, q)}</div>`;
+  }
+}
+function showScheduleDetail(ds, group, st) {
+  const card = document.getElementById('scheduleDetailCard');
+  const title = document.getElementById('scheduleDetailTitle');
+  const body = document.getElementById('scheduleDetailBody');
+  const td = formatThaiDate(ds);
+  card.style.display = 'block';
+  if (st === 'OFF') {
+    title.textContent = `ผลัด ${group} — วันที่ ${td.day} ${td.month} ${td.year}`;
+    body.innerHTML = `<span class="badge b-off" style="font-size:0.95rem; padding:6px 14px;">วันหยุดประจำผลัด</span>`;
+    return;
+  }
+  const shiftLabel = st === 'MORNING' ? 'กะเช้า (08:00–17:00)' : 'กะดึก (17:00–08:00)';
+  title.textContent = `ผลัด ${group} • ${shiftLabel} — วันที่ ${td.day} ${td.month} ${td.year}`;
+  const q = (document.getElementById('schedSearch').value || '').trim();
+  card.dataset.ds = ds; card.dataset.group = group; card.dataset.st = st;
+  body.innerHTML = `<div class="sheet-wrap">${buildSignInHtml(ds, st, q)}</div>`;
+  card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// === TAB 4: CONFIG ===
+function setCfgShift(s, btn) {
+  cfgShift = s;
+  document.querySelectorAll('#cfgShiftTabs .pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderCfgRot();
+}
+function renderCfgRot() {
+  const list = state.rotations[cfgShift] || [];
+  document.getElementById('cfgRotList').innerHTML = list.map((pt, i) => `
+    <div class="rot-chip ${pt.startsWith('SP')?'is-sp':''}">
+      <div class="rot-chip-order">ลำดับที่ ${i+1}</div>
+      <div class="rot-chip-name">${pt}</div>
+      <div class="rot-chip-actions">
+        <button class="rot-mini-btn" onclick="moveRot(${i},-1)">◀</button>
+        <button class="rot-mini-btn" onclick="moveRot(${i},1)">▶</button>
+        <button class="rot-mini-btn del" onclick="removeRot(${i})">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+function addRotPoint() {
+  const inp = document.getElementById('newRotPoint');
+  const v = inp.value.trim().toUpperCase();
+  if (!v) return;
+  state.rotations[cfgShift].push(v); inp.value = '';
+  saveState(); renderCfgRot(); renderSignInSheetOnly();
+}
+function moveRot(i, dir) {
+  const list = state.rotations[cfgShift], n = i + dir;
+  if (n < 0 || n >= list.length) return;
+  [list[i], list[n]] = [list[n], list[i]];
+  saveState(); renderCfgRot(); renderSignInSheetOnly();
+}
+function removeRot(i) {
+  state.rotations[cfgShift].splice(i, 1);
+  saveState(); renderCfgRot(); renderSignInSheetOnly();
+}
+function setCfgTimeShift(val, btn) {
+  cfgTimeShift = val;
+  document.querySelectorAll('#cfgTimeShiftTabs .pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderCfgTimes();
+}
+function addNewTimeGroup() {
+  const name = prompt('ระบุชื่อกลุ่มใหม่:', `กลุ่ม ${(state.timeRules[cfgTimeShift]||[]).length + 1}`);
+  if (!name) return;
+  state.timeRules[cfgTimeShift].push({ name: name.trim(), booths: [], slots: [{start:'08:00',end:'12:00',role:'เจ้าของตู้'}] });
+  saveState(); renderCfgTimes();
+}
+function addBoothToGroup(gIdx) {
+  const inp = document.getElementById(`addBoothInp_${gIdx}`);
+  const v = inp.value.trim().toUpperCase();
+  if (!v) return;
+  if (!state.timeRules[cfgTimeShift][gIdx].booths.includes(v)) {
+    state.timeRules[cfgTimeShift][gIdx].booths.push(v);
+    saveState(); renderCfgTimes();
+  }
+}
+function removeBoothFromGroup(gIdx, bIdx) {
+  state.timeRules[cfgTimeShift][gIdx].booths.splice(bIdx, 1);
+  saveState(); renderCfgTimes();
+}
+function removeTimeGroup(gIdx) {
+  if (!confirm('ลบกลุ่มเวลานี้?')) return;
+  state.timeRules[cfgTimeShift].splice(gIdx, 1);
+  saveState(); renderCfgTimes();
+}
+function renderCfgTimes() {
+  const groups = state.timeRules[cfgTimeShift] || [];
+  document.getElementById('cfgTimeGroups').innerHTML = groups.map((g, gIdx) => `
+    <div style="border:1px solid var(--border-light); border-radius:10px; padding:14px; margin-bottom:14px; background:var(--surface-soft);">
+      <div style="font-weight:700; margin-bottom:8px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:center;">
+        <span style="font-size:1rem;">${g.name}</span>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm btn-primary" onclick="addTimeSlot(${gIdx})">+ เพิ่มช่วงเวลา</button>
+          <button class="btn btn-sm btn-danger" onclick="removeTimeGroup(${gIdx})">ลบกลุ่ม</button>
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:10px;">
+        <span style="font-size:0.82rem; color:var(--muted);">ตู้ในกลุ่ม:</span>
+        ${g.booths.map((b, bIdx) => `<span class="booth-tag">${b} <button onclick="removeBoothFromGroup(${gIdx},${bIdx})">✕</button></span>`).join('')}
+        <input type="text" id="addBoothInp_${gIdx}" placeholder="เพิ่มตู้..." style="width:90px; padding:4px 8px; font-size:0.82rem;" onkeydown="if(event.key==='Enter') addBoothToGroup(${gIdx})">
+        <button class="btn btn-sm" onclick="addBoothToGroup(${gIdx})">+ เพิ่มตู้</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" style="min-width:460px;">
+          <thead><tr><th>เริ่ม</th><th>สิ้นสุด</th><th>ผู้ปฏิบัติงาน</th><th>จัดการ</th></tr></thead>
+          <tbody>
+            ${g.slots.map((s, sIdx) => `
+              <tr>
+                <td><input type="time" value="${s.start}" onchange="updateSlot(${gIdx},${sIdx},'start',this.value)"></td>
+                <td><input type="time" value="${s.end}" onchange="updateSlot(${gIdx},${sIdx},'end',this.value)"></td>
+                <td>
+                  <select onchange="updateSlot(${gIdx},${sIdx},'role',this.value)">
+                    <option value="เจ้าของตู้" ${s.role==='เจ้าของตู้'?'selected':''}>เจ้าของตู้</option>
+                    <option value="SP" ${s.role==='SP'?'selected':''}>SP</option>
+                  </select>
+                </td>
+                <td><button class="btn btn-sm btn-danger" onclick="removeTimeSlot(${gIdx},${sIdx})">ลบ</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `).join('');
+}
+function updateSlot(g, s, k, v) { state.timeRules[cfgTimeShift][g].slots[s][k] = v; saveState(); }
+function addTimeSlot(g) { state.timeRules[cfgTimeShift][g].slots.push({start:'08:00',end:'09:00',role:'SP'}); saveState(); renderCfgTimes(); }
+function removeTimeSlot(g, s) { state.timeRules[cfgTimeShift][g].slots.splice(s, 1); saveState(); renderCfgTimes(); }
+
+// === TAB 5: EMPLOYEES ===
+function setEmpFilter(val, btn) {
+  empFilter = val;
+  document.querySelectorAll('#empFilterBar .pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderEmployees();
+}
+function renderEmployees() {
+  const q = document.getElementById('empSearch').value.trim().toLowerCase();
+  const rows = state.employees.filter(e => {
+    const matchF = empFilter === 'ALL'
+      || (empFilter === 'RESIGNED' && e.status === 'ลาออก')
+      || (empFilter === 'BACKOFFICE' && e.role !== 'FIELD' && e.status === 'ปกติ')
+      || (empFilter === e.shift && e.status === 'ปกติ');
+    const matchQ = !q || e.code.toLowerCase().includes(q) || e.name.toLowerCase().includes(q) || e.nick.toLowerCase().includes(q);
+    return matchF && matchQ;
+  });
+  document.getElementById('empTableBody').innerHTML = rows.map(e => `
+    <tr>
+      <td><strong>${e.code}</strong></td>
+      <td>${e.title}</td>
+      <td>${e.name}</td>
+      <td>${e.nick}</td>
+      <td><span class="badge ${e.shift==='OFFICE'?'b-office':'b-morning'}">${e.shift==='OFFICE'?'ออฟฟิศชั้น 6':'ผลัด '+e.shift}</span></td>
+      <td><span class="badge ${e.role!=='FIELD'?'b-backoffice':'b-off'}">${ROLE_LABELS[e.role] || 'ประจำตู้ / SP'}</span></td>
+      <td><span class="badge ${e.status==='ปกติ'?'b-active':'b-resigned'}">${e.status}</span></td>
+      <td><button class="btn btn-sm" onclick="openEmpModal('${e.id}')">แก้ไข / ย้าย</button></td>
+    </tr>
+  `).join('');
+}
+function openEmpModal(id = null) {
+  if (id) {
+    const e = state.employees.find(x => x.id === id);
+    document.getElementById('empModalTitle').textContent = 'แก้ไข / ย้ายผลัด / ตั้งแบล็คออฟฟิศ';
+    document.getElementById('editEmpId').value = e.id;
+    document.getElementById('mCode').value = e.code;
+    document.getElementById('mTitle').value = e.title;
+    document.getElementById('mName').value = e.name;
+    document.getElementById('mNick').value = e.nick;
+    document.getElementById('mShift').value = e.shift;
+    document.getElementById('mRole').value = e.role || 'FIELD';
+    document.getElementById('mStatus').value = e.status;
+  } else {
+    document.getElementById('empModalTitle').textContent = 'เพิ่มพนักงานใหม่';
+    document.getElementById('editEmpId').value = '';
+    document.getElementById('mCode').value = '';
+    document.getElementById('mTitle').value = 'นาย';
+    document.getElementById('mName').value = '';
+    document.getElementById('mNick').value = '';
+    document.getElementById('mShift').value = '1';
+    document.getElementById('mRole').value = 'FIELD';
+    document.getElementById('mStatus').value = 'ปกติ';
+  }
+  document.getElementById('empModal').classList.add('open');
+}
+function closeEmpModal() { document.getElementById('empModal').classList.remove('open'); }
+function saveEmployee() {
+  const id = document.getElementById('editEmpId').value;
+  const data = {
+    code: document.getElementById('mCode').value.trim(),
+    title: document.getElementById('mTitle').value.trim(),
+    name: document.getElementById('mName').value.trim(),
+    nick: document.getElementById('mNick').value.trim(),
+    shift: document.getElementById('mShift').value,
+    role: document.getElementById('mRole').value,
+    status: document.getElementById('mStatus').value
+  };
+  if (!data.code || !data.name) return alert('กรุณากรอกรหัสและชื่อพนักงาน');
+  if (id) {
+    const i = state.employees.findIndex(x => x.id === id);
+    if (i !== -1) Object.assign(state.employees[i], data);
+  } else {
+    state.employees.push({ id: 'E-' + Date.now(), ...data });
+  }
+  saveState(); closeEmpModal(); renderEmployees(); renderSignInSheetOnly();
+}
+
+function refreshAll() {
+  renderSignInSheet(); onLookupDateChange(); renderSchedule(); renderCfgRot(); renderCfgTimes(); renderEmployees();
+}
+(function init() {
+  const ds = '2026-12-01';
+  document.getElementById('rotDate').value = ds;
+  document.getElementById('lookupDate').value = ds;
+  document.getElementById('scheduleMonth').value = '2026-12';
+  document.getElementById('lookupScheduleMonth').value = '2026-12';
+  refreshAll();
+})();
+</script>
+</body>
+</html>
