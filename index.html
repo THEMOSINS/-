@@ -525,7 +525,7 @@
   }
   .reason-btn[data-reason="ลาป่วย"].active { background: #b91c1c; border-color: #b91c1c; }
   .reason-btn[data-reason="ลาพักผ่อน"].active { background: #3730a3; border-color: #3730a3; }
-  .reason-btn[data-reason="ลากิจ"].active { background: #b45309; border-color: #b45309; }
+  .reason-btn[data-reason="เปลี่ยนจุด"].active { background: #b45309; border-color: #b45309; }
   .reason-btn[data-reason="แทนกะ"].active { background: #0369a1; border-color: #0369a1; }
 
   .name-cell.is-leave-sick { background: #fef2f2 !important; color: #991b1b !important; }
@@ -1378,7 +1378,7 @@ function renderShiftSummaryBar(ds, shiftType) {
     if (ov) {
       if (ov.reason === 'ลาป่วย') sick++;
       else if (ov.reason === 'ลาพักผ่อน') vac++;
-      else if (ov.reason === 'ลากิจ') personal++;
+      else if (ov.reason === 'เปลี่ยนจุด') personal++;
       else sub++;
     } else {
       if (sk.startsWith('BO_') || map[sk]) normal++;
@@ -1397,7 +1397,7 @@ function renderShiftSummaryBar(ds, shiftType) {
     <span class="sum-pill sum-sub">แทนกะ ${sub}</span>
     <span class="sum-pill sum-sick">ลาป่วย ${sick}</span>
     <span class="sum-pill sum-vac">ลาพักผ่อน ${vac}</span>
-    ${personal ? `<span class="sum-pill sum-sub">ลากิจ ${personal}</span>` : ''}
+    ${personal ? `<span class="sum-pill sum-sub">เปลี่ยนจุด ${personal}</span>` : ''}
     <span class="sum-pill sum-ot">SP OT ${otTotal}${otSub ? ` (แทน/ลา ${otSub})` : ''}</span>
   `;
 }
@@ -1439,7 +1439,7 @@ function renderSignInSheet() {
             <option value="แทนกะ" ${reason==='แทนกะ'?'selected':''}>แทนกะ</option>
             <option value="ลาป่วย" ${reason==='ลาป่วย'?'selected':''}>ลาป่วย</option>
             <option value="ลาพักผ่อน" ${reason==='ลาพักผ่อน'?'selected':''}>ลาพักผ่อน</option>
-            <option value="ลากิจ" ${reason==='ลากิจ'?'selected':''}>ลากิจ</option>
+            <option value="เปลี่ยนจุด" ${reason==='เปลี่ยนจุด'?'selected':''}>เปลี่ยนจุด</option>
           </select>
         </td>
         <td><input type="text" list="allEmployeesDatalist" value="${entry.subName||''}" placeholder="ชื่อคนมาแทน OT..." oninput="updateOtEntry('${ds}','${rotShift}','${sp}','subName',this.value)"></td>
@@ -2173,7 +2173,7 @@ function refreshAll() {
         <button type="button" class="reason-btn active" data-reason="แทนกะ" onclick="selectOvReason('แทนกะ')">แทนกะ</button>
         <button type="button" class="reason-btn" data-reason="ลาป่วย" onclick="selectOvReason('ลาป่วย')">ลาป่วย</button>
         <button type="button" class="reason-btn" data-reason="ลาพักผ่อน" onclick="selectOvReason('ลาพักผ่อน')">ลาพักผ่อน</button>
-        <button type="button" class="reason-btn" data-reason="ลากิจ" onclick="selectOvReason('ลากิจ')">ลากิจ</button>
+        <button type="button" class="reason-btn" data-reason="เปลี่ยนจุด" onclick="selectOvReason('เปลี่ยนจุด')">เปลี่ยนจุด</button>
       </div>
       <input type="hidden" id="ovReasonVal" value="แทนกะ">
     </div>
